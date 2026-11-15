@@ -1,0 +1,6 @@
+{
+  "name": "PT. Linggar Jati Indonesia & PT. Linggar Jati Inspeksi",
+  "description": "Portal resmi layanan Pelatihan, Sertifikasi K3 (PJK3 Pembinaan) oleh PT. Linggar Jati Indonesia dan Jasa Inspeksi Teknik & Pengujian K3 (PJK3 Riksa Uji) oleh PT. Linggar Jati Inspeksi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
