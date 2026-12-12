@@ -189,7 +189,7 @@ export function TrainingLeadForm({
             type="text"
             value={form.organization}
             onChange={(e) => setForm({ ...form, organization: e.target.value })}
-            placeholder="PT / Instansi / Universitas"
+            placeholder="PT / Instansi / Universitas / Umum"
             className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-[#142B45]"
           />
           {errors.organization && <p className="text-xs text-[#B52632] mt-1">{errors.organization}</p>}

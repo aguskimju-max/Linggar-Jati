@@ -448,7 +448,7 @@ export function ConsultationSplitSection({
                             onChange={(e) =>
                               setTrainingForm({ ...trainingForm, organization: e.target.value })
                             }
-                            placeholder="PT / Instansi / Universitas"
+                            placeholder="PT / Instansi / Universitas / Umum"
                             className="w-full px-3.5 py-2.5 rounded-lg bg-[#182B42] border border-white/15 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-[#E34B58]"
                           />
                         </div>
