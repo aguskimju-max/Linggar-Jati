@@ -63,7 +63,7 @@ export const SEED_CMS_DATA: CmsData = {
         'Peserta yang memenuhi ketentuan kelulusan pembinaan berhak memperoleh sertifikasi dan kewenangan Ahli K3 Umum sesuai ketentuan Kementerian Ketenagakerjaan RI yang berlaku.',
       durationNote: 'Durasi pelatihan mengacu pada ketentuan kurikulum pembinaan resmi dan jadwal angkatan (dapat dikonfirmasi melalui administrator).',
       feeNote: 'Investasi pelatihan tersedia untuk skema reguler maupun kerja sama korporasi/universitas (hubungi tim pelatihan untuk penawaran resmi).',
-      image: '/src/assets/images/training_k3_session_1794735179922.jpg',
+      image: '/assets/images/training_k3_session_1794735179922.jpg',
       featured: true,
     },
     {
@@ -97,7 +97,7 @@ export const SEED_CMS_DATA: CmsData = {
         'Sertifikasi dan kewenangan bidang Ahli K3 Pesawat Angkat dan Angkut mengikuti ketentuan peraturan perundang-undangan yang berlaku.',
       durationNote: 'Mengikuti jadwal angkatan resmi (dapat diperbarui oleh administrator).',
       feeNote: 'Hubungi tim pelatihan PT. Linggar Jati Indonesia untuk rincian biaya dan skema peserta perusahaan.',
-      image: '/src/assets/images/hero_k3_industrial_1794735178789.jpg',
+      image: '/assets/images/hero_k3_industrial_1794735178789.jpg',
       featured: true,
     },
     {
@@ -131,7 +131,7 @@ export const SEED_CMS_DATA: CmsData = {
         'Sertifikasi dan kewenangan operasional Operator PAPA mengacu pada ketentuan peraturan K3 yang berlaku.',
       durationNote: 'Mengikuti jadwal pelatihan yang dibuka atau kesepakatan jadwal Inhouse Training.',
       feeNote: 'Tersedia penawaran khusus untuk peserta korporasi maupun kelas reguler (hubungi tim pelatihan).',
-      image: '/src/assets/images/inspection_ndt_crane_1794735180104.jpg',
+      image: '/assets/images/inspection_ndt_crane_1794735180104.jpg',
       featured: true,
     },
     {
@@ -165,7 +165,7 @@ export const SEED_CMS_DATA: CmsData = {
         'Sertifikasi dan kewenangan Teknisi K3 PAPA sesuai ketentuan peraturan ketenagakerjaan yang berlaku.',
       durationNote: 'Menyesuaikan jadwal kelas atau jadwal Inhouse Training perusahaan.',
       feeNote: 'Hubungi tim pelatihan PT. Linggar Jati Indonesia untuk rincian investasi program.',
-      image: '/src/assets/images/inspection_fire_electrical_1794735180389.jpg',
+      image: '/assets/images/inspection_fire_electrical_1794735180389.jpg',
       featured: false,
     },
     {
@@ -271,7 +271,7 @@ export const SEED_CMS_DATA: CmsData = {
         'Sertifikasi dan kewenangan Operator Alat Berat mengikuti ketentuan peraturan ketenagakerjaan K3 yang berlaku.',
       durationNote: 'Menyesuaikan jadwal kelas reguler atau kesepakatan jadwal Inhouse Training.',
       feeNote: 'Tersedia skema biaya reguler dan penawaran khusus perusahaan/proyek melalui tim pelatihan.',
-      image: '/src/assets/images/inspection_ndt_crane_1794735180104.jpg',
+      image: '/assets/images/inspection_ndt_crane_1794735180104.jpg',
       featured: true,
     },
     {
@@ -376,7 +376,7 @@ export const SEED_CMS_DATA: CmsData = {
         'Peserta yang memenuhi syarat kelulusan memperoleh sertifikasi dan kewenangan Petugas Peran Kebakaran Kelas D sesuai ketentuan Kementerian Ketenagakerjaan RI.',
       durationNote: 'Sesuai jadwal angkatan yang dibuka atau kesepakatan jadwal Inhouse Training.',
       feeNote: 'Tersedia biaya peserta reguler dan paket pelatihan kelompok perusahaan (konfirmasi ke tim pelatihan).',
-      image: '/src/assets/images/inspection_fire_electrical_1794735180389.jpg',
+      image: '/assets/images/inspection_fire_electrical_1794735180389.jpg',
       featured: true,
     },
   ],
@@ -413,7 +413,7 @@ export const SEED_CMS_DATA: CmsData = {
       ],
       equipmentDocumentation:
         'Pengujian dilakukan menggunakan instrumen ukur terkalibrasi oleh Tenaga Ahli K3 Bidang Penanggulangan Kebakaran bersertifikat resmi.',
-      image: '/src/assets/images/inspection_fire_electrical_1794735180389.jpg',
+      image: '/assets/images/inspection_fire_electrical_1794735180389.jpg',
       featured: true,
     },
     {
@@ -447,7 +447,7 @@ export const SEED_CMS_DATA: CmsData = {
       ],
       equipmentDocumentation:
         'Didukung alat ukur kelistrikan seperti multimeter digital, clamp meter, earth tester, dan insulation tester.',
-      image: '/src/assets/images/inspection_fire_electrical_1794735180389.jpg',
+      image: '/assets/images/inspection_fire_electrical_1794735180389.jpg',
       featured: true,
     },
     {
@@ -481,7 +481,7 @@ export const SEED_CMS_DATA: CmsData = {
       ],
       equipmentDocumentation:
         'Pemeriksaan lapangan dilakukan oleh Tenaga Ahli K3 Bidang Pesawat Angkat dan Angkut dengan perangkat inspeksi teknis.',
-      image: '/src/assets/images/hero_k3_industrial_1794735178789.jpg',
+      image: '/assets/images/hero_k3_industrial_1794735178789.jpg',
       featured: true,
     },
     {
@@ -513,7 +513,7 @@ export const SEED_CMS_DATA: CmsData = {
       ],
       equipmentDocumentation:
         'Detail metode dan perangkat NDT yang dibutuhkan untuk proyek spesifik akan dikonfirmasi tim teknis PT. Linggar Jati Inspeksi sesuai lingkup pekerjaan klien.',
-      image: '/src/assets/images/inspection_ndt_crane_1794735180104.jpg',
+      image: '/assets/images/inspection_ndt_crane_1794735180104.jpg',
       featured: true,
     },
     {
@@ -545,7 +545,7 @@ export const SEED_CMS_DATA: CmsData = {
       ],
       equipmentDocumentation:
         'Spesifikasi instrumen penimbangan menyesuaikan kebutuhan teknis proyek (konfirmasi bersama tim PT. Linggar Jati Inspeksi).',
-      image: '/src/assets/images/hero_k3_industrial_1794735178789.jpg',
+      image: '/assets/images/hero_k3_industrial_1794735178789.jpg',
       featured: false,
     },
   ],
@@ -713,7 +713,7 @@ export const SEED_CMS_DATA: CmsData = {
       category: 'Dokumentasi Inspeksi',
       entity: 'inspeksi',
       caption: 'Ilustrasi aktivitas inspeksi teknis K3 dengan APD lengkap pada fasilitas industri dan crane.',
-      image: '/src/assets/images/hero_k3_industrial_1794735178789.jpg',
+      image: '/assets/images/hero_k3_industrial_1794735178789.jpg',
       dateLabel: 'Dokumentasi Layanan Inspeksi',
     },
     {
@@ -722,7 +722,7 @@ export const SEED_CMS_DATA: CmsData = {
       category: 'Dokumentasi Pengujian',
       entity: 'inspeksi',
       caption: 'Ilustrasi pelaksanaan pengujian tanpa merusak (NDT) pada girder struktur angkat industri.',
-      image: '/src/assets/images/inspection_ndt_crane_1794735180104.jpg',
+      image: '/assets/images/inspection_ndt_crane_1794735180104.jpg',
       dateLabel: 'Dokumentasi Layanan Pengujian',
     },
     {
@@ -731,7 +731,7 @@ export const SEED_CMS_DATA: CmsData = {
       category: 'Kegiatan Perusahaan',
       entity: 'inspeksi',
       caption: 'Ilustrasi pemeriksaan teknis rumah pompa hydrant dan panel distribusi kelistrikan industri.',
-      image: '/src/assets/images/inspection_fire_electrical_1794735180389.jpg',
+      image: '/assets/images/inspection_fire_electrical_1794735180389.jpg',
       dateLabel: 'Dokumentasi Layanan Inspeksi',
     },
   ],
@@ -985,7 +985,7 @@ export const SEED_CMS_DATA: CmsData = {
       category: 'Pelatihan dan Sertifikasi',
       author: 'Tim Redaksi PT. Linggar Jati Indonesia',
       publishedDate: '10 November 2026',
-      coverImage: '/src/assets/images/training_k3_session_1794735179922.jpg',
+      coverImage: '/assets/images/training_k3_session_1794735179922.jpg',
       seoTitle: 'Peran Ahli K3 Umum dalam Budaya Keselamatan Kerja | PT. Linggar Jati Indonesia',
       metaDescription:
         'Pelajari tugas utama Ahli K3 Umum sesuai regulasi ketenagakerjaan Indonesia serta manfaat pelatihan dan sertifikasi AK3U untuk perusahaan dan karier HSE.',
@@ -1006,7 +1006,7 @@ export const SEED_CMS_DATA: CmsData = {
       category: 'Inspeksi dan Pengujian',
       author: 'Tim Teknis PT. Linggar Jati Inspeksi',
       publishedDate: '04 November 2026',
-      coverImage: '/src/assets/images/hero_k3_industrial_1794735178789.jpg',
+      coverImage: '/assets/images/hero_k3_industrial_1794735178789.jpg',
       seoTitle: 'Pentingnya Riksa Uji Pesawat Angkat dan Angkut | PT. Linggar Jati Inspeksi',
       metaDescription:
         'Ketahui pentingnya inspeksi dan pengujian berkala (riksa uji) crane, forklift, dan alat angkat angkut oleh PJK3 resmi guna mencegah kegagalan operasi.',
@@ -1027,7 +1027,7 @@ export const SEED_CMS_DATA: CmsData = {
       category: 'Regulasi K3',
       author: 'Tim Teknis PT. Linggar Jati Inspeksi',
       publishedDate: '28 Oktober 2026',
-      coverImage: '/src/assets/images/inspection_fire_electrical_1794735180389.jpg',
+      coverImage: '/assets/images/inspection_fire_electrical_1794735180389.jpg',
       seoTitle: 'Pemeriksaan Instalasi Listrik, Penyalur Petir & Proteksi Kebakaran | Linggar Jati',
       metaDescription:
         'Panduan ringkas urgensi pemeriksaan sistem proteksi kebakaran, instalasi listrik, dan penyalur petir di fasilitas industri dan gedung kerja.',

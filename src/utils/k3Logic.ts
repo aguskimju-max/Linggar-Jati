@@ -537,7 +537,7 @@ export function resolveScheduleWithTraining(
         'Mengikuti ketentuan pembinaan dan sertifikasi K3 yang berlaku.',
       durationNote: 'Mengikuti jadwal pelaksanaan yang ditetapkan administrator.',
       feeNote: 'Hubungi tim pelatihan PT. Linggar Jati Indonesia untuk rincian investasi.',
-      image: '/src/assets/images/training_k3_session_1794735179922.jpg',
+      image: '/assets/images/training_k3_session_1794735179922.jpg',
       featured: false,
     };
     resolvedTraining = newTraining;

@@ -52,7 +52,7 @@ export function TestimonialCarousel({ testimonials }: TestimonialCarouselProps) 
 
   return (
     <section
-      className="py-16 bg-white border-b border-slate-200"
+      className="py-10 sm:py-14 lg:py-16 bg-[var(--surface-grey)] border-b border-slate-200"
       aria-labelledby="testimonial-carousel-heading"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
@@ -60,20 +60,20 @@ export function TestimonialCarousel({ testimonials }: TestimonialCarouselProps) 
       onBlur={() => setIsPaused(false)}
       onKeyDown={handleKeyDown}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-2 max-w-2xl">
             <p className="text-xs font-semibold tracking-wide text-[var(--red)]">
-              06. Umpan Balik Peserta Pelatihan
+              02. Testimoni &amp; Kepercayaan Klien
             </p>
             <h2
               id="testimonial-carousel-heading"
               className="font-display text-2xl sm:text-3xl font-bold text-[var(--navy)] text-balance"
             >
-              Testimoni Alumni Pelatihan &amp; Pembinaan K3
+              Umpan Balik Alumni Pelatihan &amp; Mitra K3
             </h2>
-            <p className="text-sm text-[var(--ink)]">
-              Ulasan peserta program pembinaan PT. Linggar Jati Indonesia setelah mengikuti materi kelas dan praktik lapangan.
+            <p className="text-sm sm:text-base text-[var(--ink)]">
+              Pengalaman peserta program pembinaan PT. Linggar Jati Indonesia setelah mengikuti materi kelas dan praktik lapangan.
             </p>
           </div>
 
@@ -91,7 +91,7 @@ export function TestimonialCarousel({ testimonials }: TestimonialCarouselProps) 
                 onClick={handlePrev}
                 aria-label="Testimoni Sebelumnya"
                 data-testid="testimonial-prev"
-                className="w-11 h-11 rounded-lg border border-slate-300 bg-[var(--surface-grey)] text-[var(--navy)] hover:bg-[var(--navy)] hover:text-white hover:border-[var(--navy)] transition-colors duration-200 inline-flex items-center justify-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--navy)]"
+                className="w-11 h-11 rounded-lg border border-slate-300 bg-white text-[var(--navy)] hover:bg-[var(--navy)] hover:text-white hover:border-[var(--navy)] transition-colors duration-200 inline-flex items-center justify-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--navy)]"
               >
                 <ChevronLeft className="w-5 h-5" aria-hidden="true" />
               </button>
@@ -109,7 +109,7 @@ export function TestimonialCarousel({ testimonials }: TestimonialCarouselProps) 
         </div>
 
         {total === 0 ? (
-          <div className="rounded-xl border border-slate-200 bg-[var(--surface-grey)] p-8 text-center">
+          <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
             <p className="text-sm text-[var(--ink)]">
               Belum ada testimoni peserta yang ditampilkan. Administrator dapat menambahkan umpan balik alumni melalui panel CMS.
             </p>
@@ -117,7 +117,7 @@ export function TestimonialCarousel({ testimonials }: TestimonialCarouselProps) 
         ) : (
           <>
             <div
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6"
               role="region"
               aria-roledescription="carousel"
               aria-label="Daftar Testimoni Peserta Pelatihan K3"
@@ -136,7 +136,7 @@ export function TestimonialCarousel({ testimonials }: TestimonialCarouselProps) 
                   <blockquote
                     key={`${item.id}-${slot}`}
                     data-testid={slot === 0 ? 'testimonial-active-card' : `testimonial-card-${slot}`}
-                    className={`${responsiveVisibility} flex-col justify-between rounded-xl border border-slate-200 bg-[var(--surface-grey)] p-6 transition-opacity duration-200`}
+                    className={`${responsiveVisibility} flex-col justify-between rounded-xl border border-slate-200 bg-white p-6 transition-opacity duration-200`}
                   >
                     <div className="space-y-4">
                       <div className="flex items-center justify-between gap-2">

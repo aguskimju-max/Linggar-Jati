@@ -1,15 +1,26 @@
 import { ShieldCheck } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 interface SafeImageProps {
   src: string;
   alt: string;
   className?: string;
   fallbackLabel?: string;
+  eager?: boolean;
 }
 
-export function SafeImage({ src, alt, className = '', fallbackLabel }: SafeImageProps) {
+export function SafeImage({
+  src,
+  alt,
+  className = '',
+  fallbackLabel,
+  eager = false,
+}: SafeImageProps) {
   const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
 
   if (failed || !src) {
     return (
@@ -31,7 +42,7 @@ export function SafeImage({ src, alt, className = '', fallbackLabel }: SafeImage
       src={src}
       alt={alt}
       referrerPolicy="no-referrer"
-      loading="lazy"
+      loading={eager ? 'eager' : 'lazy'}
       onError={() => setFailed(true)}
       className={className}
     />

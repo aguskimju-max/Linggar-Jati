@@ -481,7 +481,7 @@ async function startServer() {
       certificationInfo: body.certificationInfo || 'Mengikuti ketentuan peraturan K3 yang berlaku.',
       durationNote: body.durationNote || 'Dikonfirmasi oleh administrator.',
       feeNote: body.feeNote || 'Hubungi tim pelatihan untuk rincian biaya.',
-      image: body.image || '/src/assets/images/training_k3_session_1794735179922.jpg',
+      image: body.image || '/assets/images/training_k3_session_1794735179922.jpg',
       featured: Boolean(body.featured),
     };
     store.trainings.push(item);
@@ -527,7 +527,7 @@ async function startServer() {
       executionStages: body.executionStages || [],
       deliverables: body.deliverables || [],
       equipmentDocumentation: body.equipmentDocumentation || '',
-      image: body.image || '/src/assets/images/inspection_ndt_crane_1794735180104.jpg',
+      image: body.image || '/assets/images/inspection_ndt_crane_1794735180104.jpg',
       featured: Boolean(body.featured),
     };
     store.inspections.push(item);
@@ -606,7 +606,7 @@ async function startServer() {
       category: body.category || 'Informasi K3',
       author: body.author || 'Tim Redaksi Linggar Jati',
       publishedDate: body.publishedDate || new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }),
-      coverImage: body.coverImage || '/src/assets/images/training_k3_session_1794735179922.jpg',
+      coverImage: body.coverImage || '/assets/images/training_k3_session_1794735179922.jpg',
       seoTitle: body.seoTitle || body.title,
       metaDescription: body.metaDescription || body.excerpt,
       excerpt: body.excerpt,
