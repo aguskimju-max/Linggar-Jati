@@ -15,7 +15,7 @@ export function AboutPage() {
       />
 
       {/* Header */}
-      <section className="bg-[#142B45] text-white py-14 border-b border-white/10">
+      <section className="industrial-hero-bg text-white py-14 border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
           <p className="text-xs font-medium text-slate-300">
             Company Profile · {data.contacts.officeAddress}

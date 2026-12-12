@@ -32,7 +32,7 @@ export function InspectionCatalogPage() {
         description="Layanan inspeksi teknik, riksa uji K3 (Kebakaran, Listrik, Penyalur Petir, Pesawat Angkat dan Angkut), Non-Destructive Testing (NDT), dan Weighing oleh PT. Linggar Jati Inspeksi."
       />
 
-      <section className="bg-[#142B45] text-white py-14 border-b border-white/10">
+      <section className="industrial-hero-bg text-white py-14 border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
           <div className="space-y-4 max-w-3xl">
             <div className="flex items-center gap-3">

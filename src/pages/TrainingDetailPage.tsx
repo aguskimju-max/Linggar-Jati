@@ -58,7 +58,7 @@ export function TrainingDetailPage({ slug }: { slug: string }) {
         jsonLd={courseJsonLd}
       />
 
-      <section className="bg-[#142B45] text-white py-12 border-b border-white/10">
+      <section className="industrial-hero-bg text-white py-12 border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
           <AppLink
             href="/pelatihan"

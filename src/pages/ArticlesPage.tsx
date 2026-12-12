@@ -33,7 +33,7 @@ export function ArticlesPage() {
         description="Kumpulan artikel edukasi K3, regulasi ketenagakerjaan, panduan sertifikasi Ahli K3 Umum, riksa uji pesawat angkat angkut, NDT, dan keselamatan industri."
       />
 
-      <section className="bg-[#142B45] text-white py-14 border-b border-white/10">
+      <section className="industrial-hero-bg text-white py-14 border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3">
           <p className="text-xs font-medium text-slate-300">
             Edukasi K3, Regulasi &amp; Keselamatan Industri
@@ -48,7 +48,7 @@ export function ArticlesPage() {
         </div>
       </section>
 
-      <section className="py-12 bg-[#F4F6F8]">
+      <section className="py-12 industrial-surface">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="flex flex-wrap gap-2" role="group" aria-label="Kategori Artikel K3">
             {ARTICLE_CATEGORIES.map((cat) => (

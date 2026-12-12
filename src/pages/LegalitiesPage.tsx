@@ -78,7 +78,7 @@ export function LegalitiesPage() {
         description="Dokumen legalitas, pengesahan Kemenkumham RI, NIB, dan SK Penunjukan PJK3 Kementerian Ketenagakerjaan RI untuk PT. Linggar Jati Indonesia dan PT. Linggar Jati Inspeksi."
       />
 
-      <section className="bg-[#142B45] text-white py-14 border-b border-white/10">
+      <section className="industrial-hero-bg text-white py-14 border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
           <p className="text-xs font-medium text-slate-300">
             Kepatuhan Hukum &amp; Penunjukan PJK3 Kemnaker RI
@@ -93,7 +93,7 @@ export function LegalitiesPage() {
         </div>
       </section>
 
-      <section className="py-10 bg-[#F4F6F8] border-b border-slate-200">
+      <section className="py-10 industrial-surface border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex flex-wrap gap-2" role="group" aria-label="Pilih Entitas Legalitas">

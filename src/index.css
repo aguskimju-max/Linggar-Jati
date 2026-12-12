@@ -27,6 +27,39 @@
   text-wrap: balance;
 }
 
+.industrial-hero-bg {
+  background-color: #10243b;
+  background-image:
+    linear-gradient(
+      105deg,
+      rgba(12, 28, 48, 0.88) 0%,
+      rgba(20, 43, 69, 0.72) 52%,
+      rgba(11, 25, 43, 0.84) 100%
+    ),
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    url('/assets/images/industrial_plant_backdrop_1797076939268.jpg');
+  background-size: cover, 48px 48px, 48px 48px, cover;
+  background-position: center, top left, top left, center;
+  background-repeat: no-repeat, repeat, repeat, no-repeat;
+}
+
+.industrial-surface {
+  background-color: #f4f6f8;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(244, 246, 248, 0.93) 0%,
+      rgba(244, 246, 248, 0.96) 100%
+    ),
+    linear-gradient(to right, rgba(20, 43, 69, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20, 43, 69, 0.04) 1px, transparent 1px),
+    url('/assets/images/industrial_plant_backdrop_1797076939268.jpg');
+  background-size: cover, 40px 40px, 40px 40px, cover;
+  background-position: center, top left, top left, center;
+  background-repeat: no-repeat, repeat, repeat, no-repeat;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

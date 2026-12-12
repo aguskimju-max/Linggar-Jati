@@ -74,7 +74,7 @@ export function TrainingCatalogPage() {
         description="Program pelatihan dan sertifikasi K3 resmi PT. Linggar Jati Indonesia: Ahli K3 Umum, Operator Forklift, Operator Alat Berat, POPAL, Petugas P3K, Petugas Kebakaran Kelas D, PAPA, dan Rigger."
       />
 
-      <section className="bg-[var(--navy)] text-white py-14 border-b border-white/10">
+      <section className="industrial-hero-bg text-white py-14 border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
           <div className="space-y-4 max-w-3xl">
             <div className="flex items-center gap-3">

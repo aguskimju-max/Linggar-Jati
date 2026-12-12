@@ -52,7 +52,7 @@ export function TestimonialCarousel({ testimonials }: TestimonialCarouselProps) 
 
   return (
     <section
-      className="py-10 sm:py-14 lg:py-16 bg-[var(--surface-grey)] border-b border-slate-200"
+      className="py-10 sm:py-14 lg:py-16 industrial-surface border-b border-slate-200"
       aria-labelledby="testimonial-carousel-heading"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}

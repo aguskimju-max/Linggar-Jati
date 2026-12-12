@@ -206,7 +206,7 @@ export function ConsultationSplitSection({
   };
 
   return (
-    <section className="bg-[#142B45] text-white py-14 sm:py-16 lg:py-20 border-b border-white/10">
+    <section className="industrial-hero-bg text-white py-14 sm:py-16 lg:py-20 border-b border-white/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           {/* Left Column: Editorial Headline + Direct WhatsApp + Official Contacts */}

@@ -172,8 +172,8 @@ export function HomePage() {
         jsonLd={homeJsonLd}
       />
 
-      {/* HERO SECTION: Visual aktivitas K3 sebagai focal point, judul ringkas, 1 tombol primer kontras tinggi */}
-      <section className="bg-[#142B45] text-white border-b border-white/10">
+      {/* HERO SECTION: Visual aktivitas K3 di atas latar lingkungan industri */}
+      <section className="industrial-hero-bg text-white border-b border-white/15">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-stretch">
             <div className="lg:col-span-6 flex flex-col justify-center space-y-4 sm:space-y-5">
@@ -201,7 +201,7 @@ export function HomePage() {
                 </AppLink>
                 <AppLink
                   href="/jadwal"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-lg border border-white/30 bg-white/5 hover:bg-white/15 text-white text-sm font-semibold transition-colors whitespace-nowrap shrink-0 min-h-[48px]"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-lg border border-white/35 bg-[#0F2136]/75 hover:bg-[#0F2136]/95 text-white text-sm font-semibold transition-colors whitespace-nowrap shrink-0 min-h-[48px]"
                 >
                   <span>Lihat Jadwal Pelatihan</span>
                   <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -210,7 +210,7 @@ export function HomePage() {
             </div>
 
             <div className="lg:col-span-6">
-              <div className="relative aspect-[16/10] sm:aspect-[16/9] lg:aspect-auto lg:h-full lg:min-h-[360px] rounded-xl overflow-hidden border border-white/15 bg-[#0F2136]">
+              <div className="relative aspect-[16/10] sm:aspect-[16/9] lg:aspect-auto lg:h-full lg:min-h-[360px] rounded-xl overflow-hidden border border-white/25 shadow-2xl shadow-black/40 bg-[#0F2136]">
                 <SafeImage
                   src="/assets/images/hero_k3_industrial_1794735178789.jpg"
                   alt="Aktivitas inspeksi crane industri dan pembinaan keselamatan kerja dengan perlengkapan APD lengkap"
@@ -249,7 +249,7 @@ export function HomePage() {
       </section>
 
       {/* 01. TIGA KARTU KEUNGGULAN: PELATIHAN K3, SERTIFIKASI, DAN INSPEKSI */}
-      <section className="py-10 sm:py-14 lg:py-16 bg-[#F4F6F8] border-b border-slate-200">
+      <section className="py-10 sm:py-14 lg:py-16 industrial-surface border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-7 sm:space-y-9">
           <div className="max-w-2xl space-y-2">
             <p className="text-xs font-semibold tracking-wide text-[#B52632]">
@@ -498,7 +498,7 @@ export function HomePage() {
       </section>
 
       {/* 04. PROFIL & LEGALITAS DUA ENTITAS RESMI */}
-      <section className="py-10 sm:py-14 lg:py-16 bg-[#F4F6F8] border-b border-slate-200">
+      <section className="py-10 sm:py-14 lg:py-16 industrial-surface border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-7 sm:space-y-9">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="max-w-2xl space-y-2">
@@ -690,7 +690,7 @@ export function HomePage() {
       </section>
 
       {/* 06. ARTIKEL & INSIGHT K3 TERBARU */}
-      <section className="py-10 sm:py-14 lg:py-16 bg-[#F4F6F8] border-b border-slate-200">
+      <section className="py-10 sm:py-14 lg:py-16 industrial-surface border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="space-y-2">
@@ -746,7 +746,7 @@ export function HomePage() {
       </section>
 
       {/* CALL TO ACTION KONSULTASI */}
-      <section className="py-12 sm:py-16 bg-[#142B45] text-white">
+      <section className="py-12 sm:py-16 industrial-hero-bg text-white border-t border-white/15">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-5">
           <h2 className="font-display text-2xl sm:text-3xl font-bold text-balance">
             Siap Menjadwalkan Pelatihan atau Riksa Uji K3 di Perusahaan Anda?

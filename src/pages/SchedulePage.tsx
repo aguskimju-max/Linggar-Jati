@@ -24,7 +24,7 @@ export function SchedulePage() {
         description="Cek jadwal pelatihan dan sertifikasi K3 terbaru dari PT. Linggar Jati Indonesia (Ahli K3 Umum, Operator Forklift, Operator Alat Berat, POPAL, Petugas P3K, Petugas Kebakaran Kelas D, PAPA, Rigger)."
       />
 
-      <section className="bg-[#142B45] text-white py-14 border-b border-white/10">
+      <section className="industrial-hero-bg text-white py-14 border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3">
           <p className="text-xs font-medium text-slate-300">
             PT. Linggar Jati Indonesia · Jadwal Kegiatan Pembinaan K3
@@ -37,7 +37,7 @@ export function SchedulePage() {
         </div>
       </section>
 
-      <section className="py-12 bg-[#F4F6F8]">
+      <section className="py-12 industrial-surface">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           {/* Search & Program Filter */}
           <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 flex flex-col md:flex-row gap-4">

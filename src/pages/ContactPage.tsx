@@ -21,7 +21,7 @@ export function ContactPage() {
 
       <ConsultationSplitSection initialTab="training" />
 
-      <section className="py-12 bg-[#F4F6F8] border-b border-slate-200">
+      <section className="py-12 industrial-surface border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           {/* Two Separated Entity Contact Cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">

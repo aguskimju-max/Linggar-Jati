@@ -51,7 +51,7 @@ export function GalleryPage() {
         description="Galeri foto dokumentasi pelatihan K3, sertifikasi, inspeksi teknis, pengujian NDT, dan kerja sama industri PT. Linggar Jati Indonesia dan PT. Linggar Jati Inspeksi."
       />
 
-      <section className="bg-[#142B45] text-white py-14 border-b border-white/10">
+      <section className="industrial-hero-bg text-white py-14 border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3">
           <p className="text-xs font-medium text-slate-300">
             Dokumentasi Lapangan &amp; Kelas Pembinaan
@@ -66,7 +66,7 @@ export function GalleryPage() {
         </div>
       </section>
 
-      <section className="py-12 bg-[#F4F6F8]">
+      <section className="py-12 industrial-surface">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="flex flex-wrap gap-2" role="group" aria-label="Filter Kategori Galeri">
             {GALLERY_CATEGORIES.map((cat) => (
