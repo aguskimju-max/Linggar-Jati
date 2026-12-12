@@ -184,7 +184,7 @@ export function AboutPage() {
                 href="/inspeksi"
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#B52632] text-white text-sm font-semibold whitespace-nowrap self-start"
               >
-                <span>Lihat Layanan Inspeksi</span>
+                <span>Lihat Layanan Riksa Uji</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </AppLink>
             </div>

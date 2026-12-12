@@ -107,7 +107,7 @@ export function ArticleDetailPage({ slug }: { slug: string }) {
                 className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#142B45] text-white text-xs font-semibold whitespace-nowrap"
               >
                 <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>WA Inspeksi</span>
+                <span>WA Riksa Uji</span>
               </AppLink>
             </div>
           </div>

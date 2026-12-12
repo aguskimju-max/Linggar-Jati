@@ -349,7 +349,7 @@ export function InspectionRequestForm({
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#16A34A] hover:bg-[#15803D] text-white text-sm font-semibold whitespace-nowrap"
             >
               <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Kirim Rincian ke WhatsApp Inspeksi</span>
+              <span>Kirim Rincian ke WhatsApp Riksa Uji</span>
             </a>
           )}
           <button

@@ -69,7 +69,7 @@ export function Navbar() {
               isActive('/inspeksi') ? 'text-[#B52632] font-semibold' : ''
             }`}
           >
-            Inspeksi
+            Riksa Uji
           </AppLink>
           <AppLink
             href="/jadwal"
@@ -154,7 +154,7 @@ export function Navbar() {
             { href: '/', label: 'Beranda' },
             { href: '/tentang-kami', label: 'Tentang Kami' },
             { href: '/pelatihan', label: 'Pelatihan & Sertifikasi K3' },
-            { href: '/inspeksi', label: 'Inspeksi & Pengujian K3' },
+            { href: '/inspeksi', label: 'Riksa Uji' },
             { href: '/jadwal', label: 'Jadwal Pelatihan' },
             { href: '/legalitas', label: 'Legalitas Perusahaan' },
             { href: '/galeri', label: 'Galeri & Dokumentasi' },

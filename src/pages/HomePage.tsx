@@ -115,7 +115,7 @@ export function HomePage() {
                   className="inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-lg bg-white text-[#142B45] hover:bg-slate-100 text-sm font-semibold transition-colors whitespace-nowrap"
                 >
                   <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>Konsultasi Inspeksi K3</span>
+                  <span>Konsultasi Riksa Uji</span>
                 </AppLink>
               </div>
             </div>
@@ -249,14 +249,14 @@ export function HomePage() {
                   href="/inspeksi"
                   className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#B52632] hover:bg-[#991E29] text-white text-sm font-semibold transition-colors whitespace-nowrap"
                 >
-                  <span>Jelajahi Inspeksi K3</span>
+                  <span>Jelajahi Riksa Uji</span>
                   <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
                 </AppLink>
                 <AppLink
                   href={inspectionFormUrl}
                   className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-slate-300 hover:border-[#142B45] text-[#142B45] text-sm font-semibold transition-colors whitespace-nowrap"
                 >
-                  <span>WhatsApp Inspeksi</span>
+                  <span>WhatsApp Riksa Uji</span>
                 </AppLink>
               </div>
             </div>
@@ -620,7 +620,7 @@ export function HomePage() {
               className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-white text-[#142B45] hover:bg-slate-100 text-sm font-semibold whitespace-nowrap"
             >
               <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Hubungi Tim Inspeksi K3</span>
+              <span>Hubungi Tim Riksa Uji</span>
             </AppLink>
             <AppLink
               href="/konsultasi"

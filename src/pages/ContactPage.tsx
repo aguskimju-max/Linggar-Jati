@@ -99,7 +99,7 @@ export function ContactPage() {
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#142B45] hover:bg-[#0F2136] text-white text-sm font-semibold transition-colors whitespace-nowrap"
               >
                 <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>Hubungi Tim Inspeksi</span>
+                <span>Hubungi Tim Riksa Uji</span>
               </AppLink>
             </div>
           </div>

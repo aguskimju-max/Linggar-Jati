@@ -72,7 +72,7 @@ export function WhatsAppWidget() {
             </div>
             <div className="min-w-0">
               <p className="text-sm font-semibold text-[#142B45]">
-                Inspeksi &amp; Pengujian K3
+                Riksa Uji
               </p>
               <p className="text-xs text-slate-600">
                 PT. Linggar Jati Inspeksi
@@ -89,7 +89,7 @@ export function WhatsAppWidget() {
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
-        aria-label="Konsultasi WhatsApp Pelatihan atau Inspeksi K3"
+        aria-label="Konsultasi WhatsApp Pelatihan atau Riksa Uji K3"
         className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#16A34A] hover:bg-[#15803D] text-white text-xs sm:text-sm font-semibold shadow-lg transition-transform hover:scale-[1.02] cursor-pointer whitespace-nowrap"
       >
         <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />

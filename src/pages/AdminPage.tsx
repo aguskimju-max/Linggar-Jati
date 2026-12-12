@@ -20,7 +20,7 @@ import {
   ShieldCheck,
   Trash2,
 } from 'lucide-react';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { GoogleSignInButton } from '../components/GoogleSignInButton';
 import { SeoHead } from '../components/SeoHead';
 import { useCms } from '../context/CmsContext';
@@ -42,7 +42,32 @@ import type {
   ScheduleStatus,
   TrainingCategory,
 } from '../types/k3';
-import { DEFAULT_SPREADSHEET_PIC } from '../utils/k3Logic';
+import { buildAdminAuthHeaders, DEFAULT_SPREADSHEET_PIC } from '../utils/k3Logic';
+
+const ADMIN_TOKEN_STORAGE_KEY = 'lj_admin_token';
+
+function readStoredAdminToken(): string | null {
+  try {
+    return typeof window !== 'undefined'
+      ? window.sessionStorage.getItem(ADMIN_TOKEN_STORAGE_KEY)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredAdminToken(token: string | null) {
+  try {
+    if (typeof window === 'undefined') return;
+    if (token) {
+      window.sessionStorage.setItem(ADMIN_TOKEN_STORAGE_KEY, token);
+    } else {
+      window.sessionStorage.removeItem(ADMIN_TOKEN_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage access restriction
+  }
+}
 
 type AdminTab =
   | 'overview'
@@ -60,10 +85,14 @@ export function AdminPage() {
   const { refreshCms } = useCms();
   const [authenticated, setAuthenticated] = useState<boolean | null>(null);
   const [password, setPassword] = useState('');
+  const [loggingIn, setLoggingIn] = useState(false);
   const [loginError, setLoginError] = useState('');
+  const [dataError, setDataError] = useState('');
+  const [mutationError, setMutationError] = useState('');
   const [adminData, setAdminData] = useState<CmsData | null>(null);
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
   const [statusMessage, setStatusMessage] = useState('');
+  const adminTokenRef = useRef<string | null>(readStoredAdminToken());
 
   // Google Sheets OAuth & Sync states (access token is kept in memory only via googleSheetsService)
   const [googleUserEmail, setGoogleUserEmail] = useState<string | null>(null);
@@ -84,6 +113,9 @@ export function AdminPage() {
   const [newSchedule, setNewSchedule] = useState({
     programSlug: 'ahli-k3-umum',
     programName: 'Ahli K3 Umum (AK3U)',
+    customProgramName: '',
+    customProgramField: 'Bidang Keselamatan dan Kesehatan Kerja',
+    customShortDescription: '',
     category: 'Pelatihan Reguler' as TrainingCategory,
     dateLabel: '',
     location: 'Lamongan, Jawa Timur',
@@ -153,31 +185,70 @@ export function AdminPage() {
     note: '',
   });
 
-  const loadAdminData = useCallback(async () => {
-    const res = await fetch('/api/admin/data');
-    if (res.ok) {
-      const json = (await res.json()) as CmsData;
-      setAdminData(json);
-      if (json.googleSheets?.spreadsheetId !== undefined) {
-        setSpreadsheetIdInput(json.googleSheets.spreadsheetId);
+  const adminFetch = useCallback(
+    async (url: string, init: RequestInit = {}, tokenOverride?: string | null) => {
+      const token = tokenOverride ?? adminTokenRef.current ?? readStoredAdminToken();
+      const existingHeaders =
+        init.headers && !(init.headers instanceof Headers) && !Array.isArray(init.headers)
+          ? (init.headers as Record<string, string>)
+          : undefined;
+      return fetch(url, {
+        ...init,
+        credentials: 'include',
+        headers: buildAdminAuthHeaders(token, existingHeaders),
+      });
+    },
+    []
+  );
+
+  const loadAdminData = useCallback(
+    async (tokenOverride?: string | null) => {
+      setDataError('');
+      try {
+        const res = await adminFetch('/api/admin/data', {}, tokenOverride);
+        if (res.status === 401) {
+          adminTokenRef.current = null;
+          writeStoredAdminToken(null);
+          setAdminData(null);
+          setAuthenticated(false);
+          setLoginError('Sesi administrator berakhir atau tidak valid. Silakan masuk kembali.');
+          return false;
+        }
+        if (!res.ok) {
+          setDataError('Gagal memuat data CMS dari server. Silakan coba muat ulang.');
+          return false;
+        }
+        const json = (await res.json()) as CmsData;
+        setAdminData(json);
+        if (json.googleSheets?.spreadsheetId !== undefined) {
+          setSpreadsheetIdInput(json.googleSheets.spreadsheetId);
+        }
+        if (json.googleSheets?.webhookUrl !== undefined) {
+          setWebhookUrlInput(json.googleSheets.webhookUrl);
+        }
+        return true;
+      } catch {
+        setDataError('Kendala koneksi ke server CMS. Pastikan koneksi aktif lalu muat ulang.');
+        return false;
       }
-      if (json.googleSheets?.webhookUrl !== undefined) {
-        setWebhookUrlInput(json.googleSheets.webhookUrl);
-      }
-    }
-  }, []);
+    },
+    [adminFetch]
+  );
 
   useEffect(() => {
-    fetch('/api/admin/session')
+    adminFetch('/api/admin/session')
       .then((r) => r.json())
       .then((j: { authenticated: boolean }) => {
         setAuthenticated(j.authenticated);
         if (j.authenticated) {
           void loadAdminData();
+        } else {
+          adminTokenRef.current = null;
+          writeStoredAdminToken(null);
         }
       })
       .catch(() => setAuthenticated(false));
-  }, [loadAdminData]);
+  }, [adminFetch, loadAdminData]);
 
   useEffect(() => {
     const unsubscribe = initGoogleSheetsAuth(
@@ -201,31 +272,109 @@ export function AdminPage() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoginError('');
-    const res = await fetch('/api/admin/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ password }),
-    });
-    if (!res.ok) {
-      const err = (await res.json()) as { error?: string };
-      setLoginError(err.error || 'Login gagal.');
-      return;
+    setDataError('');
+    setLoggingIn(true);
+    try {
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password }),
+      });
+      if (!res.ok) {
+        const err = (await res.json()) as { error?: string };
+        setLoginError(err.error || 'Login gagal.');
+        return;
+      }
+      const json = (await res.json()) as { ok: boolean; token?: string };
+      if (json.token) {
+        adminTokenRef.current = json.token;
+        writeStoredAdminToken(json.token);
+      }
+      setPassword('');
+      setAuthenticated(true);
+      await loadAdminData(json.token);
+    } catch {
+      setLoginError('Gagal menghubungi server autentikasi. Coba lagi beberapa saat.');
+    } finally {
+      setLoggingIn(false);
     }
-    setPassword('');
-    setAuthenticated(true);
-    await loadAdminData();
   };
 
   const handleLogout = async () => {
-    await fetch('/api/admin/logout', { method: 'POST' });
+    try {
+      await adminFetch('/api/admin/logout', { method: 'POST' });
+    } catch {
+      // Ignore logout network error
+    }
+    adminTokenRef.current = null;
+    writeStoredAdminToken(null);
     setAuthenticated(false);
     setAdminData(null);
+    setDataError('');
+  };
+
+  const handleDownloadCsv = async () => {
+    try {
+      const res = await adminFetch('/api/admin/leads/export.csv');
+      if (!res.ok) {
+        notify('Gagal mengunduh CSV. Silakan muat ulang atau login ulang.');
+        return;
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'rekap-konsultasi-linggar-jati.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch {
+      notify('Kendala jaringan saat mengunduh file CSV.');
+    }
   };
 
   const syncAfterMutation = async (msg: string) => {
+    setMutationError('');
     await loadAdminData();
     await refreshCms();
     notify(msg);
+  };
+
+  const mutateAdmin = async (
+    url: string,
+    init: RequestInit,
+    successMsg: string
+  ): Promise<boolean> => {
+    setMutationError('');
+    try {
+      const res = await adminFetch(url, init);
+      if (res.status === 401) {
+        adminTokenRef.current = null;
+        writeStoredAdminToken(null);
+        setAdminData(null);
+        setAuthenticated(false);
+        setLoginError('Sesi administrator berakhir. Silakan masuk kembali.');
+        return false;
+      }
+      if (!res.ok) {
+        let serverError = 'Gagal menyimpan perubahan CMS.';
+        try {
+          const errJson = (await res.json()) as { error?: string };
+          if (errJson.error) serverError = errJson.error;
+        } catch {
+          // Ignore non-JSON error body
+        }
+        setMutationError(serverError);
+        return false;
+      }
+      await syncAfterMutation(successMsg);
+      return true;
+    } catch {
+      setMutationError('Kendala koneksi ke server saat menyimpan perubahan.');
+      return false;
+    }
   };
 
   const handleGoogleSignIn = async () => {
@@ -254,7 +403,7 @@ export function AdminPage() {
     setSheetError('');
     const trimmed = spreadsheetIdInput.trim();
     const trimmedWebhook = webhookUrlInput.trim();
-    const res = await fetch('/api/admin/google-sheets', {
+    const res = await adminFetch('/api/admin/google-sheets', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -294,7 +443,7 @@ export function AdminPage() {
         if (existingLeads.length > 0) {
           const syncRes = await syncLeadsToGoogleSheet(token, meta.spreadsheetId, existingLeads);
           syncedCount = syncRes.appendedCount;
-          await fetch('/api/admin/leads/mark-synced', {
+          await adminFetch('/api/admin/leads/mark-synced', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -304,7 +453,7 @@ export function AdminPage() {
           });
         }
 
-        await fetch('/api/admin/google-sheets', {
+        await adminFetch('/api/admin/google-sheets', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -334,7 +483,7 @@ export function AdminPage() {
 
         const result = await syncLeadsToGoogleSheet(token, targetId, leadsToSync);
 
-        await fetch('/api/admin/google-sheets', {
+        await adminFetch('/api/admin/google-sheets', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -346,7 +495,7 @@ export function AdminPage() {
         });
 
         if (leadsToSync.length > 0) {
-          await fetch('/api/admin/leads/mark-synced', {
+          await adminFetch('/api/admin/leads/mark-synced', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -427,9 +576,10 @@ export function AdminPage() {
 
           <button
             type="submit"
-            className="w-full py-2.5 px-4 rounded-lg bg-[#142B45] hover:bg-[#0F2136] text-white text-sm font-semibold cursor-pointer"
+            disabled={loggingIn}
+            className="w-full py-2.5 px-4 rounded-lg bg-[#142B45] hover:bg-[#0F2136] disabled:opacity-60 text-white text-sm font-semibold cursor-pointer"
           >
-            Masuk ke Dashboard
+            {loggingIn ? 'Memverifikasi...' : 'Masuk ke Dashboard'}
           </button>
         </form>
       </div>
@@ -438,8 +588,32 @@ export function AdminPage() {
 
   if (!adminData) {
     return (
-      <div className="max-w-7xl mx-auto px-4 py-14 text-sm text-slate-600">
-        Memuat data CMS...
+      <div className="max-w-lg mx-auto px-4 py-16 text-center space-y-4">
+        {dataError ? (
+          <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-4">
+            <p className="text-sm font-medium text-red-700" role="alert">
+              {dataError}
+            </p>
+            <div className="flex items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => void loadAdminData()}
+                className="px-4 py-2 rounded-lg bg-[#142B45] text-white text-xs font-semibold cursor-pointer"
+              >
+                Coba Muat Ulang
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleLogout()}
+                className="px-4 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-[#303B46] cursor-pointer"
+              >
+                Login Ulang
+              </button>
+            </div>
+          </div>
+        ) : (
+          <p className="text-sm text-slate-600">Memuat data CMS...</p>
+        )}
       </div>
     );
   }
@@ -449,7 +623,7 @@ export function AdminPage() {
     { id: 'leads', label: `Leads & Penawaran (${adminData.leads.length})`, icon: Inbox },
     { id: 'schedules', label: `Jadwal (${adminData.schedules.length})`, icon: Calendar },
     { id: 'trainings', label: `Pelatihan (${adminData.trainings.length})`, icon: GraduationCap },
-    { id: 'inspections', label: `Inspeksi (${adminData.inspections.length})`, icon: ShieldCheck },
+    { id: 'inspections', label: `Riksa Uji (${adminData.inspections.length})`, icon: ShieldCheck },
     { id: 'articles', label: `Artikel (${adminData.articles.length})`, icon: BookOpen },
     { id: 'gallery', label: `Galeri (${adminData.gallery.length})`, icon: ImageIcon },
     { id: 'legalities', label: `Legalitas (${adminData.legalities.length})`, icon: FileCheck2 },
@@ -482,13 +656,16 @@ export function AdminPage() {
             </button>
           </div>
 
-          <nav className="space-y-1" aria-label="Menu Admin CMS">
+          <nav className="grid grid-cols-2 lg:grid-cols-1 gap-1.5" aria-label="Menu Admin CMS">
             {navItems.map((item) => (
               <button
                 key={item.id}
                 type="button"
-                onClick={() => setActiveTab(item.id)}
-                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-left transition-colors cursor-pointer ${
+                onClick={() => {
+                  setMutationError('');
+                  setActiveTab(item.id);
+                }}
+                className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-left transition-colors cursor-pointer ${
                   activeTab === item.id
                     ? 'bg-[#142B45] text-white'
                     : 'text-[#303B46] hover:bg-[#F4F6F8]'
@@ -503,6 +680,15 @@ export function AdminPage() {
 
         {/* Main Workspace */}
         <div className="flex-1 min-w-0 space-y-6">
+          {mutationError && (
+            <div
+              className="p-3.5 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700 font-medium"
+              role="alert"
+            >
+              {mutationError}
+            </div>
+          )}
+
           {statusMessage && (
             <div
               className="p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-sm text-emerald-800 font-medium"
@@ -526,21 +712,26 @@ export function AdminPage() {
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 {[
-                  { label: 'Total Leads Masuk', val: adminData.leads.length },
-                  { label: 'Program Pelatihan', val: adminData.trainings.length },
-                  { label: 'Layanan Inspeksi', val: adminData.inspections.length },
-                  { label: 'Jadwal Aktif', val: adminData.schedules.length },
-                  { label: 'Artikel Publik', val: adminData.articles.length },
-                  { label: 'Item Galeri', val: adminData.gallery.length },
-                  { label: 'Dokumen Legalitas', val: adminData.legalities.length },
-                  { label: 'Testimoni Terverifikasi', val: adminData.testimonials.length },
+                  { label: 'Total Leads Masuk', val: adminData.leads.length, tab: 'leads' as AdminTab },
+                  { label: 'Program Pelatihan', val: adminData.trainings.length, tab: 'trainings' as AdminTab },
+                  { label: 'Layanan Riksa Uji', val: adminData.inspections.length, tab: 'inspections' as AdminTab },
+                  { label: 'Jadwal Aktif', val: adminData.schedules.length, tab: 'schedules' as AdminTab },
+                  { label: 'Artikel Publik', val: adminData.articles.length, tab: 'articles' as AdminTab },
+                  { label: 'Item Galeri', val: adminData.gallery.length, tab: 'gallery' as AdminTab },
+                  { label: 'Dokumen Legalitas', val: adminData.legalities.length, tab: 'legalities' as AdminTab },
+                  { label: 'Testimoni Terverifikasi', val: adminData.testimonials.length, tab: 'testimonials' as AdminTab },
                 ].map((stat) => (
-                  <div key={stat.label} className="p-4 rounded-xl border border-slate-200 bg-white">
+                  <button
+                    key={stat.label}
+                    type="button"
+                    onClick={() => setActiveTab(stat.tab)}
+                    className="p-4 rounded-xl border border-slate-200 bg-white hover:border-[#142B45] text-left transition-colors cursor-pointer"
+                  >
                     <p className="text-xs text-slate-500">{stat.label}</p>
                     <p className="font-mono text-2xl font-bold text-[#142B45] tabular-nums mt-1">
                       {stat.val}
                     </p>
-                  </div>
+                  </button>
                 ))}
               </div>
             </div>
@@ -575,14 +766,14 @@ export function AdminPage() {
                       </div>
                     </div>
 
-                    <a
-                      href="/api/admin/leads/export.csv"
-                      download="rekap-konsultasi-linggar-jati.csv"
-                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#142B45] hover:bg-[#0F2136] text-white text-xs font-semibold whitespace-nowrap self-start sm:self-auto"
+                    <button
+                      type="button"
+                      onClick={handleDownloadCsv}
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#142B45] hover:bg-[#0F2136] text-white text-xs font-semibold whitespace-nowrap self-start sm:self-auto cursor-pointer"
                     >
                       <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
                       <span>Unduh Spreadsheet (.csv)</span>
-                    </a>
+                    </button>
                   </div>
 
                   {sheetError && (
@@ -871,14 +1062,17 @@ export function AdminPage() {
                                   aria-label={`Status lead ${lead.fullName}`}
                                   value={lead.status}
                                   onChange={async (e) => {
-                                    await fetch(`/api/admin/leads/${lead.id}`, {
-                                      method: 'PUT',
-                                      headers: { 'Content-Type': 'application/json' },
-                                      body: JSON.stringify({
-                                        status: e.target.value as LeadSubmission['status'],
-                                      }),
-                                    });
-                                    await syncAfterMutation('Status lead diperbarui.');
+                                    await mutateAdmin(
+                                      `/api/admin/leads/${lead.id}`,
+                                      {
+                                        method: 'PUT',
+                                        headers: { 'Content-Type': 'application/json' },
+                                        body: JSON.stringify({
+                                          status: e.target.value as LeadSubmission['status'],
+                                        }),
+                                      },
+                                      'Status lead diperbarui.'
+                                    );
                                   }}
                                   className="px-2 py-1 rounded border border-slate-300 bg-white text-xs"
                                 >
@@ -892,8 +1086,11 @@ export function AdminPage() {
                                   type="button"
                                   aria-label={`Hapus lead ${lead.fullName}`}
                                   onClick={async () => {
-                                    await fetch(`/api/admin/leads/${lead.id}`, { method: 'DELETE' });
-                                    await syncAfterMutation('Data lead dihapus.');
+                                    await mutateAdmin(
+                                      `/api/admin/leads/${lead.id}`,
+                                      { method: 'DELETE' },
+                                      'Data lead dihapus.'
+                                    );
                                   }}
                                   className="text-red-600 hover:text-red-800 p-1 cursor-pointer"
                                 >
@@ -964,43 +1161,200 @@ export function AdminPage() {
               <form
                 onSubmit={async (e) => {
                   e.preventDefault();
+                  const isCustomTraining = newSchedule.programSlug === '__custom__';
                   const selectedProg = adminData.trainings.find(
                     (t) => t.slug === newSchedule.programSlug
                   );
-                  await fetch('/api/admin/schedules', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                      ...newSchedule,
-                      programName: selectedProg?.name || newSchedule.programName,
-                    }),
-                  });
-                  setNewSchedule((prev) => ({ ...prev, dateLabel: '' }));
-                  await syncAfterMutation('Jadwal pelatihan baru ditambahkan.');
+                  const customName = newSchedule.customProgramName.trim();
+                  const ok = await mutateAdmin(
+                    '/api/admin/schedules',
+                    {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({
+                        ...newSchedule,
+                        programName: isCustomTraining
+                          ? customName
+                          : selectedProg?.name || newSchedule.programName,
+                      }),
+                    },
+                    isCustomTraining
+                      ? `Jadwal & pelatihan baru "${customName}" disimpan dan otomatis tampil di website.`
+                      : 'Jadwal pelatihan baru ditambahkan.'
+                  );
+                  if (ok) {
+                    setNewSchedule((prev) => ({
+                      ...prev,
+                      programSlug: isCustomTraining
+                        ? adminData.trainings[0]?.slug || 'ahli-k3-umum'
+                        : prev.programSlug,
+                      programName: isCustomTraining
+                        ? adminData.trainings[0]?.name || 'Ahli K3 Umum (AK3U)'
+                        : prev.programName,
+                      customProgramName: '',
+                      customProgramField: 'Bidang Keselamatan dan Kesehatan Kerja',
+                      customShortDescription: '',
+                      dateLabel: '',
+                    }));
+                  }
                 }}
                 className="bg-white rounded-xl border border-slate-200 p-6 space-y-4"
               >
-                <h2 className="font-display text-lg font-bold text-[#142B45]">
-                  Tambah Jadwal Pelatihan Baru
-                </h2>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <h2 className="font-display text-lg font-bold text-[#142B45]">
+                    Tambah Jadwal Pelatihan Baru
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (newSchedule.programSlug === '__custom__') {
+                        const first = adminData.trainings[0];
+                        setNewSchedule((prev) => ({
+                          ...prev,
+                          programSlug: first?.slug || 'ahli-k3-umum',
+                          programName: first?.name || 'Ahli K3 Umum (AK3U)',
+                        }));
+                      } else {
+                        setNewSchedule((prev) => ({
+                          ...prev,
+                          programSlug: '__custom__',
+                          programName: '',
+                        }));
+                      }
+                    }}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer self-start sm:self-auto ${
+                      newSchedule.programSlug === '__custom__'
+                        ? 'bg-slate-100 border-slate-300 text-[#142B45]'
+                        : 'bg-[#142B45] border-[#142B45] text-white hover:bg-[#0F2136]'
+                    }`}
+                  >
+                    <Plus className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>
+                      {newSchedule.programSlug === '__custom__'
+                        ? 'Pilih dari Daftar Pelatihan'
+                        : 'Tambah Pelatihan Baru (Di Luar Daftar)'}
+                    </span>
+                  </button>
+                </div>
+
+                {newSchedule.programSlug === '__custom__' && (
+                  <div className="p-4 rounded-xl bg-[#F4F6F8] border border-[#142B45]/20 space-y-3">
+                    <div className="space-y-0.5">
+                      <p className="text-xs font-bold text-[#142B45]">
+                        Input Program Pelatihan Baru (Di Luar Daftar)
+                      </p>
+                      <p className="text-[11px] text-slate-600">
+                        Saat Anda menekan <strong>Simpan Jadwal</strong>, program pelatihan ini otomatis dibuat dan langsung tampil pada halaman Jadwal, Katalog Pelatihan, dan Formulir Pendaftaran web.
+                      </p>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label htmlFor="sch-custom-name" className="block text-xs font-semibold mb-1">
+                          Nama Pelatihan Baru *
+                        </label>
+                        <input
+                          id="sch-custom-name"
+                          type="text"
+                          required
+                          value={newSchedule.customProgramName}
+                          onChange={(e) =>
+                            setNewSchedule({ ...newSchedule, customProgramName: e.target.value })
+                          }
+                          placeholder="Contoh: Operator Boiler Kelas II"
+                          className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="sch-custom-field" className="block text-xs font-semibold mb-1">
+                          Bidang Pembinaan K3
+                        </label>
+                        <input
+                          id="sch-custom-field"
+                          type="text"
+                          value={newSchedule.customProgramField}
+                          onChange={(e) =>
+                            setNewSchedule({ ...newSchedule, customProgramField: e.target.value })
+                          }
+                          placeholder="Contoh: Bidang Pesawat Uap & Bejana Tekan"
+                          className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label htmlFor="sch-custom-desc" className="block text-xs font-semibold mb-1">
+                        Deskripsi Singkat Program (Opsional)
+                      </label>
+                      <input
+                        id="sch-custom-desc"
+                        type="text"
+                        value={newSchedule.customShortDescription}
+                        onChange={(e) =>
+                          setNewSchedule({
+                            ...newSchedule,
+                            customShortDescription: e.target.value,
+                          })
+                        }
+                        placeholder="Ringkasan materi atau sasaran pelatihan untuk tampilan katalog web..."
+                        className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm"
+                      />
+                    </div>
+                  </div>
+                )}
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold mb-1">Program Pelatihan</label>
+                    <label htmlFor="sch-program" className="block text-xs font-semibold mb-1">
+                      Program Pelatihan
+                    </label>
                     <select
+                      id="sch-program"
                       value={newSchedule.programSlug}
                       onChange={(e) => {
-                        const found = adminData.trainings.find((t) => t.slug === e.target.value);
+                        const val = e.target.value;
+                        if (val === '__custom__') {
+                          setNewSchedule({
+                            ...newSchedule,
+                            programSlug: '__custom__',
+                            programName: '',
+                          });
+                          return;
+                        }
+                        const found = adminData.trainings.find((t) => t.slug === val);
                         setNewSchedule({
                           ...newSchedule,
-                          programSlug: e.target.value,
-                          programName: found?.name || e.target.value,
+                          programSlug: val,
+                          programName: found?.name || val,
+                          category: found?.category || newSchedule.category,
                         });
                       }}
                       className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"
                     >
+                      <option value="__custom__">+ Tambah Pelatihan Baru (Di Luar Daftar)</option>
                       {adminData.trainings.map((t) => (
                         <option key={t.id} value={t.slug}>{t.name}</option>
                       ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="sch-category" className="block text-xs font-semibold mb-1">
+                      Kategori Pelatihan
+                    </label>
+                    <select
+                      id="sch-category"
+                      value={newSchedule.category}
+                      onChange={(e) =>
+                        setNewSchedule({
+                          ...newSchedule,
+                          category: e.target.value as TrainingCategory,
+                        })
+                      }
+                      className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"
+                    >
+                      <option value="Pelatihan Reguler">Pelatihan Reguler</option>
+                      <option value="Inhouse Training">Inhouse Training</option>
+                      <option value="Program Kerja Sama Perusahaan">Program Kerja Sama Perusahaan</option>
+                      <option value="Program Kerja Sama Universitas">Program Kerja Sama Universitas</option>
+                      <option value="Pelatihan dan Pembinaan K3">Pelatihan dan Pembinaan K3</option>
                     </select>
                   </div>
                   <div>
@@ -1098,8 +1452,11 @@ export function AdminPage() {
                         type="button"
                         aria-label={`Hapus jadwal ${sch.programName} ${sch.dateLabel}`}
                         onClick={async () => {
-                          await fetch(`/api/admin/schedules/${sch.id}`, { method: 'DELETE' });
-                          await syncAfterMutation('Jadwal pelatihan dihapus.');
+                          await mutateAdmin(
+                            `/api/admin/schedules/${sch.id}`,
+                            { method: 'DELETE' },
+                            'Jadwal pelatihan dihapus.'
+                          );
                         }}
                         className="text-red-600 hover:text-red-800 p-2 cursor-pointer self-start"
                       >
@@ -1118,20 +1475,25 @@ export function AdminPage() {
               <form
                 onSubmit={async (e) => {
                   e.preventDefault();
-                  await fetch('/api/admin/trainings', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(newTraining),
-                  });
-                  setNewTraining({
-                    name: '',
-                    field: 'Bidang Keselamatan dan Kesehatan Kerja',
-                    category: 'Pelatihan Reguler',
-                    shortDescription: '',
-                    durationNote: 'Mengikuti ketentuan dan jadwal administrator.',
-                    feeNote: 'Hubungi tim pelatihan PT. Linggar Jati Indonesia.',
-                  });
-                  await syncAfterMutation('Program pelatihan baru ditambahkan.');
+                  const ok = await mutateAdmin(
+                    '/api/admin/trainings',
+                    {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify(newTraining),
+                    },
+                    'Program pelatihan baru ditambahkan.'
+                  );
+                  if (ok) {
+                    setNewTraining({
+                      name: '',
+                      field: 'Bidang Keselamatan dan Kesehatan Kerja',
+                      category: 'Pelatihan Reguler',
+                      shortDescription: '',
+                      durationNote: 'Mengikuti ketentuan dan jadwal administrator.',
+                      feeNote: 'Hubungi tim pelatihan PT. Linggar Jati Indonesia.',
+                    });
+                  }
                 }}
                 className="bg-white rounded-xl border border-slate-200 p-6 space-y-4"
               >
@@ -1202,8 +1564,11 @@ export function AdminPage() {
                       type="button"
                       aria-label={`Hapus program ${t.name}`}
                       onClick={async () => {
-                        await fetch(`/api/admin/trainings/${t.id}`, { method: 'DELETE' });
-                        await syncAfterMutation('Program pelatihan dihapus.');
+                        await mutateAdmin(
+                          `/api/admin/trainings/${t.id}`,
+                          { method: 'DELETE' },
+                          'Program pelatihan dihapus.'
+                        );
                       }}
                       className="text-red-600 p-2 cursor-pointer"
                     >
@@ -1221,24 +1586,29 @@ export function AdminPage() {
               <form
                 onSubmit={async (e) => {
                   e.preventDefault();
-                  await fetch('/api/admin/inspections', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(newInspection),
-                  });
-                  setNewInspection({
-                    name: '',
-                    pillar: 'Certification',
-                    technicalScope: '',
-                    skpReference: '',
-                    shortDescription: '',
-                  });
-                  await syncAfterMutation('Layanan inspeksi baru ditambahkan.');
+                  const ok = await mutateAdmin(
+                    '/api/admin/inspections',
+                    {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify(newInspection),
+                    },
+                    'Layanan Riksa Uji baru ditambahkan.'
+                  );
+                  if (ok) {
+                    setNewInspection({
+                      name: '',
+                      pillar: 'Certification',
+                      technicalScope: '',
+                      skpReference: '',
+                      shortDescription: '',
+                    });
+                  }
                 }}
                 className="bg-white rounded-xl border border-slate-200 p-6 space-y-4"
               >
                 <h2 className="font-display text-lg font-bold text-[#142B45]">
-                  Tambah Layanan Inspeksi &amp; Pengujian
+                  Tambah Layanan Riksa Uji &amp; Pengujian
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <input
@@ -1246,7 +1616,7 @@ export function AdminPage() {
                     required
                     value={newInspection.name}
                     onChange={(e) => setNewInspection({ ...newInspection, name: e.target.value })}
-                    placeholder="Nama Layanan Inspeksi"
+                    placeholder="Nama Layanan Riksa Uji"
                     className="px-3 py-2 rounded-lg border border-slate-300 text-sm"
                   />
                   <select
@@ -1282,7 +1652,7 @@ export function AdminPage() {
                   rows={2}
                   value={newInspection.shortDescription}
                   onChange={(e) => setNewInspection({ ...newInspection, shortDescription: e.target.value })}
-                  placeholder="Deskripsi layanan..."
+                  placeholder="Deskripsi layanan Riksa Uji..."
                   className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"
                 />
                 <button
@@ -1290,13 +1660,13 @@ export function AdminPage() {
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#142B45] text-white text-sm font-semibold cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
-                  <span>Tambah Layanan Inspeksi</span>
+                  <span>Tambah Layanan Riksa Uji</span>
                 </button>
               </form>
 
               <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-3">
                 <h2 className="font-display text-lg font-bold text-[#142B45]">
-                  Daftar Layanan Inspeksi
+                  Daftar Layanan Riksa Uji
                 </h2>
                 {adminData.inspections.map((insp) => (
                   <div
@@ -1313,8 +1683,11 @@ export function AdminPage() {
                       type="button"
                       aria-label={`Hapus layanan ${insp.name}`}
                       onClick={async () => {
-                        await fetch(`/api/admin/inspections/${insp.id}`, { method: 'DELETE' });
-                        await syncAfterMutation('Layanan inspeksi dihapus.');
+                        await mutateAdmin(
+                          `/api/admin/inspections/${insp.id}`,
+                          { method: 'DELETE' },
+                          'Layanan riksa uji dihapus.'
+                        );
                       }}
                       className="text-red-600 p-2 cursor-pointer"
                     >
@@ -1332,24 +1705,29 @@ export function AdminPage() {
               <form
                 onSubmit={async (e) => {
                   e.preventDefault();
-                  await fetch('/api/admin/articles', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                      ...newArticle,
-                      content: newArticle.contentText.split('\n').filter(Boolean),
-                    }),
-                  });
-                  setNewArticle({
-                    title: '',
-                    category: 'Informasi K3',
-                    author: 'Tim Redaksi PT. Linggar Jati Indonesia',
-                    excerpt: '',
-                    contentText: '',
-                    seoTitle: '',
-                    metaDescription: '',
-                  });
-                  await syncAfterMutation('Artikel baru berhasil diterbitkan.');
+                  const ok = await mutateAdmin(
+                    '/api/admin/articles',
+                    {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({
+                        ...newArticle,
+                        content: newArticle.contentText.split('\n').filter(Boolean),
+                      }),
+                    },
+                    'Artikel baru berhasil diterbitkan.'
+                  );
+                  if (ok) {
+                    setNewArticle({
+                      title: '',
+                      category: 'Informasi K3',
+                      author: 'Tim Redaksi PT. Linggar Jati Indonesia',
+                      excerpt: '',
+                      contentText: '',
+                      seoTitle: '',
+                      metaDescription: '',
+                    });
+                  }
                 }}
                 className="bg-white rounded-xl border border-slate-200 p-6 space-y-4"
               >
@@ -1436,8 +1814,11 @@ export function AdminPage() {
                       type="button"
                       aria-label={`Hapus artikel ${art.title}`}
                       onClick={async () => {
-                        await fetch(`/api/admin/articles/${art.id}`, { method: 'DELETE' });
-                        await syncAfterMutation('Artikel dihapus.');
+                        await mutateAdmin(
+                          `/api/admin/articles/${art.id}`,
+                          { method: 'DELETE' },
+                          'Artikel dihapus.'
+                        );
                       }}
                       className="text-red-600 p-2 cursor-pointer"
                     >
@@ -1455,13 +1836,18 @@ export function AdminPage() {
               <form
                 onSubmit={async (e) => {
                   e.preventDefault();
-                  await fetch('/api/admin/gallery', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(newGallery),
-                  });
-                  setNewGallery((prev) => ({ ...prev, title: '', caption: '' }));
-                  await syncAfterMutation('Foto galeri ditambahkan.');
+                  const ok = await mutateAdmin(
+                    '/api/admin/gallery',
+                    {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify(newGallery),
+                    },
+                    'Foto galeri ditambahkan.'
+                  );
+                  if (ok) {
+                    setNewGallery((prev) => ({ ...prev, title: '', caption: '' }));
+                  }
                 }}
                 className="bg-white rounded-xl border border-slate-200 p-6 space-y-4"
               >
@@ -1543,8 +1929,11 @@ export function AdminPage() {
                       type="button"
                       aria-label={`Hapus foto ${g.title}`}
                       onClick={async () => {
-                        await fetch(`/api/admin/gallery/${g.id}`, { method: 'DELETE' });
-                        await syncAfterMutation('Item galeri dihapus.');
+                        await mutateAdmin(
+                          `/api/admin/gallery/${g.id}`,
+                          { method: 'DELETE' },
+                          'Item galeri dihapus.'
+                        );
                       }}
                       className="text-red-600 p-2 cursor-pointer"
                     >
@@ -1562,22 +1951,27 @@ export function AdminPage() {
               <form
                 onSubmit={async (e) => {
                   e.preventDefault();
-                  await fetch('/api/admin/legalities', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(newLegality),
-                  });
-                  setNewLegality({
-                    entity: 'indonesia',
-                    title: '',
-                    issuer: '',
-                    documentNumber: '',
-                    issueDate: '',
-                    validityNote: '',
-                    previewImage: '/assets/legal/indo-skp-kemnaker.jpg',
-                    isSensitive: false,
-                  });
-                  await syncAfterMutation('Dokumen legalitas ditambahkan.');
+                  const ok = await mutateAdmin(
+                    '/api/admin/legalities',
+                    {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify(newLegality),
+                    },
+                    'Dokumen legalitas ditambahkan.'
+                  );
+                  if (ok) {
+                    setNewLegality({
+                      entity: 'indonesia',
+                      title: '',
+                      issuer: '',
+                      documentNumber: '',
+                      issueDate: '',
+                      validityNote: '',
+                      previewImage: '/assets/legal/indo-skp-kemnaker.jpg',
+                      isSensitive: false,
+                    });
+                  }
                 }}
                 className="bg-white rounded-xl border border-slate-200 p-6 space-y-4"
               >
@@ -1661,12 +2055,15 @@ export function AdminPage() {
                       <button
                         type="button"
                         onClick={async () => {
-                          await fetch(`/api/admin/legalities/${doc.id}`, {
-                            method: 'PUT',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ approvedForPublic: !doc.approvedForPublic }),
-                          });
-                          await syncAfterMutation('Visibilitas dokumen legalitas diperbarui.');
+                          await mutateAdmin(
+                            `/api/admin/legalities/${doc.id}`,
+                            {
+                              method: 'PUT',
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify({ approvedForPublic: !doc.approvedForPublic }),
+                            },
+                            'Visibilitas dokumen legalitas diperbarui.'
+                          );
                         }}
                         className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
                           doc.approvedForPublic
@@ -1680,8 +2077,11 @@ export function AdminPage() {
                         type="button"
                         aria-label={`Hapus legalitas ${doc.title}`}
                         onClick={async () => {
-                          await fetch(`/api/admin/legalities/${doc.id}`, { method: 'DELETE' });
-                          await syncAfterMutation('Dokumen legalitas dihapus.');
+                          await mutateAdmin(
+                            `/api/admin/legalities/${doc.id}`,
+                            { method: 'DELETE' },
+                            'Dokumen legalitas dihapus.'
+                          );
                         }}
                         className="text-red-600 p-2 cursor-pointer"
                       >
@@ -1700,20 +2100,25 @@ export function AdminPage() {
               <form
                 onSubmit={async (e) => {
                   e.preventDefault();
-                  await fetch('/api/admin/testimonials', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(newTestimonial),
-                  });
-                  setNewTestimonial({ name: '', role: '', company: '', entity: 'indonesia', quote: '' });
-                  await syncAfterMutation('Testimoni terverifikasi ditambahkan.');
+                  const ok = await mutateAdmin(
+                    '/api/admin/testimonials',
+                    {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify(newTestimonial),
+                    },
+                    'Testimoni terverifikasi ditambahkan.'
+                  );
+                  if (ok) {
+                    setNewTestimonial({ name: '', role: '', company: '', entity: 'indonesia', quote: '' });
+                  }
                 }}
                 className="bg-white rounded-xl border border-slate-200 p-6 space-y-4"
               >
                 <h2 className="font-display text-lg font-bold text-[#142B45]">
                   Tambah Testimoni Klien Terverifikasi
                 </h2>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   <input
                     type="text"
                     required
@@ -1737,6 +2142,17 @@ export function AdminPage() {
                     placeholder="Nama Perusahaan *"
                     className="px-3 py-2 rounded-lg border border-slate-300 text-sm"
                   />
+                  <select
+                    aria-label="Entitas Layanan Testimoni"
+                    value={newTestimonial.entity}
+                    onChange={(e) =>
+                      setNewTestimonial({ ...newTestimonial, entity: e.target.value as EntityKey })
+                    }
+                    className="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"
+                  >
+                    <option value="indonesia">PT. Linggar Jati Indonesia</option>
+                    <option value="inspeksi">PT. Linggar Jati Inspeksi</option>
+                  </select>
                 </div>
                 <textarea
                   rows={2}
@@ -1758,13 +2174,18 @@ export function AdminPage() {
               <form
                 onSubmit={async (e) => {
                   e.preventDefault();
-                  await fetch('/api/admin/partners', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(newPartner),
-                  });
-                  setNewPartner({ name: '', sector: '', note: '' });
-                  await syncAfterMutation('Mitra / Klien ditambahkan.');
+                  const ok = await mutateAdmin(
+                    '/api/admin/partners',
+                    {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify(newPartner),
+                    },
+                    'Mitra / Klien ditambahkan.'
+                  );
+                  if (ok) {
+                    setNewPartner({ name: '', sector: '', note: '' });
+                  }
                 }}
                 className="bg-white rounded-xl border border-slate-200 p-6 space-y-4"
               >
@@ -1796,6 +2217,79 @@ export function AdminPage() {
                   <span>Simpan Mitra</span>
                 </button>
               </form>
+
+              <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-3">
+                <h2 className="font-display text-lg font-bold text-[#142B45]">
+                  Daftar Testimoni Peserta ({adminData.testimonials.length})
+                </h2>
+                {adminData.testimonials.length === 0 ? (
+                  <p className="text-xs text-slate-500">Belum ada testimoni tersimpan.</p>
+                ) : (
+                  adminData.testimonials.map((t) => (
+                    <div
+                      key={t.id}
+                      className="p-3.5 rounded-lg border border-slate-200 flex items-start justify-between gap-4"
+                    >
+                      <div className="space-y-1">
+                        <p className="text-sm font-bold text-[#142B45]">
+                          {t.name} · <span className="font-normal text-slate-600">{t.role}</span>
+                        </p>
+                        <p className="text-xs text-slate-500">{t.company}</p>
+                        <p className="text-xs text-[#303B46]">“{t.quote}”</p>
+                      </div>
+                      <button
+                        type="button"
+                        aria-label={`Hapus testimoni ${t.name}`}
+                        onClick={async () => {
+                          await mutateAdmin(
+                            `/api/admin/testimonials/${t.id}`,
+                            { method: 'DELETE' },
+                            'Testimoni dihapus.'
+                          );
+                        }}
+                        className="text-red-600 p-2 cursor-pointer shrink-0"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))
+                )}
+              </div>
+
+              <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-3">
+                <h2 className="font-display text-lg font-bold text-[#142B45]">
+                  Daftar Mitra / Klien Resmi ({adminData.partners.length})
+                </h2>
+                {adminData.partners.length === 0 ? (
+                  <p className="text-xs text-slate-500">Belum ada data mitra tersimpan.</p>
+                ) : (
+                  adminData.partners.map((p) => (
+                    <div
+                      key={p.id}
+                      className="p-3.5 rounded-lg border border-slate-200 flex items-center justify-between gap-4"
+                    >
+                      <div>
+                        <p className="text-sm font-bold text-[#142B45]">{p.name}</p>
+                        <p className="text-xs text-slate-500">{p.sector}</p>
+                      </div>
+                      <button
+                        type="button"
+                        aria-label={`Hapus mitra ${p.name}`}
+                        onClick={async () => {
+                          await mutateAdmin(
+                            `/api/admin/partners/${p.id}`,
+                            { method: 'DELETE' },
+                            'Data mitra dihapus.'
+                          );
+                        }}
+                        className="text-red-600 p-2 cursor-pointer shrink-0"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))
+                )}
+              </div>
             </div>
           )}
 
@@ -1804,12 +2298,15 @@ export function AdminPage() {
             <form
               onSubmit={async (e) => {
                 e.preventDefault();
-                await fetch('/api/admin/contacts', {
-                  method: 'PUT',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify(adminData.contacts),
-                });
-                await syncAfterMutation('Pengaturan kontak resmi diperbarui.');
+                await mutateAdmin(
+                  '/api/admin/contacts',
+                  {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(adminData.contacts),
+                  },
+                  'Pengaturan kontak resmi diperbarui.'
+                );
               }}
               className="bg-white rounded-xl border border-slate-200 p-6 space-y-6"
             >

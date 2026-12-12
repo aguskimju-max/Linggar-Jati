@@ -4,6 +4,8 @@ import type {
   InspectionService,
   LeadSubmission,
   LegalityDocument,
+  ScheduleStatus,
+  TrainingCategory,
   TrainingProgram,
   TrainingSchedule,
 } from '../types/k3';
@@ -425,5 +427,134 @@ export function getWrappedCarouselIndices(
     indices.push((safeStart + offset) % total);
   }
   return indices;
+}
+
+export function buildAdminAuthHeaders(
+  token?: string | null,
+  extraHeaders?: Record<string, string>
+): Record<string, string> {
+  const headers: Record<string, string> = { ...(extraHeaders || {}) };
+  const cleanToken = token?.trim();
+  if (cleanToken) {
+    headers.Authorization = `Bearer ${cleanToken}`;
+  }
+  return headers;
+}
+
+export interface ScheduleWithTrainingInput {
+  programSlug?: string;
+  programName?: string;
+  customProgramName?: string;
+  customProgramField?: string;
+  customShortDescription?: string;
+  category?: TrainingCategory;
+  dateLabel?: string;
+  location?: string;
+  method?: TrainingSchedule['method'];
+  status?: ScheduleStatus;
+  quotaNote?: string;
+}
+
+export interface ScheduleWithTrainingResult {
+  error?: string;
+  schedule?: TrainingSchedule;
+  newTraining?: TrainingProgram;
+}
+
+export function resolveScheduleWithTraining(
+  input: ScheduleWithTrainingInput,
+  existingTrainings: TrainingProgram[],
+  nowMs = Date.now()
+): ScheduleWithTrainingResult {
+  const dateLabel = (input.dateLabel || '').trim();
+  if (!dateLabel) {
+    return { error: 'Tanggal pelaksanaan wajib diisi.' };
+  }
+
+  const rawSlug = (input.programSlug || '').trim();
+  const isCustomMode = rawSlug === '__custom__' || Boolean(input.customProgramName?.trim());
+  const requestedName = isCustomMode
+    ? (input.customProgramName || input.programName || '').trim()
+    : (input.programName || '').trim();
+
+  let matchedTraining =
+    !isCustomMode && rawSlug
+      ? existingTrainings.find((t) => t.slug === rawSlug)
+      : undefined;
+
+  if (!matchedTraining && requestedName) {
+    const candidateSlug = slugify(requestedName);
+    matchedTraining = existingTrainings.find(
+      (t) =>
+        (candidateSlug && t.slug === candidateSlug) ||
+        t.name.trim().toLowerCase() === requestedName.toLowerCase()
+    );
+  }
+
+  if (!matchedTraining && !requestedName) {
+    return { error: 'Nama program pelatihan baru wajib diisi.' };
+  }
+
+  const category: TrainingCategory = input.category || matchedTraining?.category || 'Pelatihan Reguler';
+  const method: TrainingSchedule['method'] = input.method || 'Offline / Tatap Muka';
+
+  let newTraining: TrainingProgram | undefined;
+  let resolvedTraining = matchedTraining;
+
+  if (!resolvedTraining) {
+    const generatedSlug = slugify(requestedName) || `pelatihan-${nowMs}`;
+    const shortDesc =
+      input.customShortDescription?.trim() ||
+      `Program pembinaan dan sertifikasi ${requestedName} resmi PT. Linggar Jati Indonesia.`;
+    const field =
+      input.customProgramField?.trim() || 'Bidang Keselamatan dan Kesehatan Kerja';
+
+    newTraining = {
+      id: `trn-${nowMs}`,
+      slug: generatedSlug,
+      name: requestedName,
+      field,
+      category,
+      shortDescription: shortDesc,
+      description: `${shortDesc} Materi dirancang sesuai standar regulasi Keselamatan dan Kesehatan Kerja (K3) yang berlaku dan kebutuhan operasional industri.`,
+      objectives: [
+        `Membekali peserta kompetensi teknis dan pemahaman regulasi K3 pada bidang ${requestedName}.`,
+        `Mempersiapkan peserta menerapkan prosedur keselamatan kerja dan evaluasi kepatuhan di tempat kerja.`,
+      ],
+      targetParticipants: [
+        `Tenaga kerja, teknisi, pengawas, atau praktisi K3 yang membutuhkan sertifikasi dan pembinaan ${requestedName}.`,
+      ],
+      requirements: [
+        'Melengkapi dokumen administrasi pendaftaran dan ketentuan kualifikasi peserta melalui tim PT. Linggar Jati Indonesia.',
+      ],
+      curriculum: [
+        'Regulasi dan Standar Keselamatan dan Kesehatan Kerja (K3) Terkait',
+        `Kompetensi Inti dan Prosedur Operasional Aman ${requestedName}`,
+        'Identifikasi Potensi Bahaya, Evaluasi, dan Praktik Lapangan',
+      ],
+      deliveryMethod: `${method} sesuai jadwal yang ditetapkan administrator.`,
+      certificationInfo:
+        'Mengikuti ketentuan pembinaan dan sertifikasi K3 yang berlaku.',
+      durationNote: 'Mengikuti jadwal pelaksanaan yang ditetapkan administrator.',
+      feeNote: 'Hubungi tim pelatihan PT. Linggar Jati Indonesia untuk rincian investasi.',
+      image: '/src/assets/images/training_k3_session_1794735179922.jpg',
+      featured: false,
+    };
+    resolvedTraining = newTraining;
+  }
+
+  const schedule: TrainingSchedule = {
+    id: `sch-${nowMs}`,
+    programSlug: resolvedTraining.slug,
+    programName: resolvedTraining.name,
+    category,
+    dateLabel,
+    location: input.location?.trim() || 'Lamongan / Daring',
+    method,
+    status: input.status || 'Dibuka',
+    quotaNote: input.quotaNote?.trim() || 'Konfirmasi ke admin',
+  };
+
+  return { schedule, newTraining };
 }
 

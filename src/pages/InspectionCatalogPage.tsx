@@ -62,7 +62,7 @@ export function InspectionCatalogPage() {
             className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-lg bg-[#B52632] hover:bg-[#991E29] text-white text-sm font-semibold whitespace-nowrap self-start lg:self-center"
           >
             <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>Konsultasi Tim Inspeksi</span>
+            <span>Konsultasi Tim Riksa Uji</span>
           </AppLink>
         </div>
       </section>

@@ -65,7 +65,7 @@ export function Footer() {
               <li><AppLink href="/" className="hover:text-white transition-colors">Beranda</AppLink></li>
               <li><AppLink href="/tentang-kami" className="hover:text-white transition-colors">Tentang Kami</AppLink></li>
               <li><AppLink href="/pelatihan" className="hover:text-white transition-colors">Pelatihan</AppLink></li>
-              <li><AppLink href="/inspeksi" className="hover:text-white transition-colors">Inspeksi</AppLink></li>
+              <li><AppLink href="/inspeksi" className="hover:text-white transition-colors">Riksa Uji</AppLink></li>
               <li><AppLink href="/jadwal" className="hover:text-white transition-colors">Jadwal Pelatihan</AppLink></li>
               <li><AppLink href="/galeri" className="hover:text-white transition-colors">Galeri</AppLink></li>
               <li><AppLink href="/legalitas" className="hover:text-white transition-colors">Legalitas</AppLink></li>
@@ -117,7 +117,7 @@ export function Footer() {
                 className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white text-[#142B45] hover:bg-slate-100 text-xs font-semibold transition-colors whitespace-nowrap"
               >
                 <MessageCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>WA Inspeksi ({contacts.inspectionEntity.whatsappDisplay})</span>
+                <span>WA Riksa Uji ({contacts.inspectionEntity.whatsappDisplay})</span>
               </AppLink>
             </div>
           </div>

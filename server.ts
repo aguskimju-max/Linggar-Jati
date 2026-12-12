@@ -27,6 +27,7 @@ import {
   generateSitemapXml,
   leadsToCsv,
   leadToSpreadsheetRow,
+  resolveScheduleWithTraining,
   slugify,
   SPREADSHEET_HEADERS,
   validateConsultationOfferLead,
@@ -224,6 +225,7 @@ function getBaseUrl(req: Request): string {
 
 async function startServer() {
   const app = express();
+  app.set('trust proxy', 1);
   const httpServer = http.createServer(app);
   app.use(express.json({ limit: '4mb' }));
 
@@ -424,15 +426,20 @@ async function startServer() {
       return;
     }
     const token = createAdminToken();
-    res.setHeader(
-      'Set-Cookie',
-      `lj_admin_token=${encodeURIComponent(token)}; HttpOnly; Path=/; SameSite=Lax; Max-Age=86400`
-    );
+    const isHttps = req.secure || req.headers['x-forwarded-proto'] === 'https';
+    const cookieFlags = isHttps
+      ? 'HttpOnly; Path=/; SameSite=None; Secure; Partitioned; Max-Age=86400'
+      : 'HttpOnly; Path=/; SameSite=Lax; Max-Age=86400';
+    res.setHeader('Set-Cookie', `lj_admin_token=${encodeURIComponent(token)}; ${cookieFlags}`);
     res.json({ ok: true, token });
   });
 
-  app.post('/api/admin/logout', (_req, res) => {
-    res.setHeader('Set-Cookie', 'lj_admin_token=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0');
+  app.post('/api/admin/logout', (req, res) => {
+    const isHttps = req.secure || req.headers['x-forwarded-proto'] === 'https';
+    const cookieFlags = isHttps
+      ? 'HttpOnly; Path=/; SameSite=None; Secure; Partitioned; Max-Age=0'
+      : 'HttpOnly; Path=/; SameSite=Lax; Max-Age=0';
+    res.setHeader('Set-Cookie', `lj_admin_token=; ${cookieFlags}`);
     res.json({ ok: true });
   });
 
@@ -545,27 +552,27 @@ async function startServer() {
     res.json({ ok: true });
   });
 
-  // Schedules CRUD
+  // Schedules CRUD (automatically registers new custom training program if outside existing list)
   app.post('/api/admin/schedules', requireAdmin, (req, res) => {
-    const body = req.body as Partial<TrainingSchedule>;
-    if (!body.programName || !body.dateLabel) {
-      res.status(400).json({ error: 'Nama program dan tanggal pelaksanaan wajib diisi.' });
+    const body = req.body as Partial<TrainingSchedule> & {
+      customProgramName?: string;
+      customProgramField?: string;
+      customShortDescription?: string;
+    };
+    const result = resolveScheduleWithTraining(body, store.trainings);
+    if (result.error || !result.schedule) {
+      res.status(400).json({ error: result.error || 'Data jadwal pelatihan tidak lengkap.' });
       return;
     }
-    const item: TrainingSchedule = {
-      id: `sch-${Date.now()}`,
-      programSlug: body.programSlug || slugify(body.programName),
-      programName: body.programName,
-      category: body.category || 'Pelatihan Reguler',
-      dateLabel: body.dateLabel,
-      location: body.location || 'Lamongan / Daring',
-      method: body.method || 'Offline / Tatap Muka',
-      status: body.status || 'Dibuka',
-      quotaNote: body.quotaNote || 'Konfirmasi ke admin',
-    };
-    store.schedules.unshift(item);
+    if (result.newTraining) {
+      store.trainings.push(result.newTraining);
+    }
+    store.schedules.unshift(result.schedule);
     saveStore();
-    res.status(201).json(item);
+    res.status(201).json({
+      ...result.schedule,
+      createdTraining: result.newTraining ?? null,
+    });
   });
 
   app.put('/api/admin/schedules/:id', requireAdmin, (req, res) => {

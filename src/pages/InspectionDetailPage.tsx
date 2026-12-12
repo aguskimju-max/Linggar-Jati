@@ -24,7 +24,7 @@ export function InspectionDetailPage({ slug }: { slug: string }) {
           className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#142B45] text-white text-sm font-semibold"
         >
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-          <span>Kembali ke Layanan Inspeksi</span>
+          <span>Kembali ke Layanan Riksa Uji</span>
         </AppLink>
       </div>
     );
@@ -50,7 +50,7 @@ export function InspectionDetailPage({ slug }: { slug: string }) {
             className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-300 hover:text-white"
           >
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Semua Layanan Inspeksi &amp; Pengujian</span>
+            <span>Semua Layanan Riksa Uji</span>
           </AppLink>
           <p className="text-xs text-slate-300">
             PT. Linggar Jati Inspeksi · {service.pillar} · {service.technicalScope}
@@ -76,7 +76,7 @@ export function InspectionDetailPage({ slug }: { slug: string }) {
               className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-white text-[#142B45] hover:bg-slate-100 text-sm font-semibold whitespace-nowrap"
             >
               <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Konsultasi WhatsApp Inspeksi</span>
+              <span>Konsultasi WhatsApp Riksa Uji</span>
             </AppLink>
           </div>
         </div>
@@ -160,7 +160,7 @@ export function InspectionDetailPage({ slug }: { slug: string }) {
                   className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg border border-[#16A34A] text-[#15803D] hover:bg-emerald-50 text-sm font-semibold"
                 >
                   <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>WhatsApp Tim Inspeksi ({data.contacts.inspectionEntity.whatsappDisplay})</span>
+                  <span>WhatsApp Tim Riksa Uji ({data.contacts.inspectionEntity.whatsappDisplay})</span>
                 </AppLink>
               </div>
             </div>

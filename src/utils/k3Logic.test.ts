@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  buildAdminAuthHeaders,
   buildConsultationFormPath,
   buildGoogleSheetsWebhookPayload,
   buildWhatsAppUrl,
@@ -16,6 +17,7 @@ import {
   leadToSpreadsheetRow,
   mergeCoreTrainingCatalog,
   normalizeIndonesianPhone,
+  resolveScheduleWithTraining,
   slugify,
   SPREADSHEET_HEADERS,
   validateConsultationOfferLead,
@@ -317,5 +319,82 @@ test('testimonial carousel index helpers wrap cleanly forward and backward', () 
   assert.deepEqual(getWrappedCarouselIndices(4, 3, 6), [4, 5, 0]);
   assert.deepEqual(getWrappedCarouselIndices(0, 3, 2), [0, 1]);
   assert.deepEqual(getWrappedCarouselIndices(0, 3, 0), []);
+});
+
+test('buildAdminAuthHeaders attaches Bearer token cleanly without clobbering headers', () => {
+  assert.deepEqual(buildAdminAuthHeaders(null, { 'Content-Type': 'application/json' }), {
+    'Content-Type': 'application/json',
+  });
+  assert.deepEqual(buildAdminAuthHeaders('abc.sig', { 'Content-Type': 'application/json' }), {
+    'Content-Type': 'application/json',
+    Authorization: 'Bearer abc.sig',
+  });
+});
+
+test('resolveScheduleWithTraining creates new training automatically for custom program outside existing list', () => {
+  const existing: TrainingProgram[] = [
+    {
+      id: 'trn-1',
+      slug: 'ahli-k3-umum',
+      name: 'Ahli K3 Umum (AK3U)',
+      field: 'K3 Umum',
+      category: 'Pelatihan Reguler',
+      shortDescription: 'AK3U',
+      description: 'AK3U',
+      objectives: [],
+      targetParticipants: [],
+      requirements: [],
+      curriculum: [],
+      deliveryMethod: 'Offline',
+      certificationInfo: 'Kemnaker',
+      durationNote: '12 hari',
+      feeNote: 'Hubungi admin',
+      image: '/a.jpg',
+    },
+  ];
+
+  const existingRes = resolveScheduleWithTraining(
+    {
+      programSlug: 'ahli-k3-umum',
+      programName: 'Ahli K3 Umum (AK3U)',
+      dateLabel: '10 - 20 Jan 2027',
+    },
+    existing,
+    1000
+  );
+  assert.equal(existingRes.error, undefined);
+  assert.equal(existingRes.newTraining, undefined);
+  assert.equal(existingRes.schedule?.programSlug, 'ahli-k3-umum');
+
+  const customRes = resolveScheduleWithTraining(
+    {
+      programSlug: '__custom__',
+      customProgramName: 'Operator Boiler Kelas II',
+      customProgramField: 'Bidang Pesawat Uap & Bejana Tekan',
+      category: 'Pelatihan dan Pembinaan K3',
+      dateLabel: '5 - 10 Feb 2027',
+      location: 'Surabaya',
+    },
+    existing,
+    2000
+  );
+  assert.equal(customRes.error, undefined);
+  assert.ok(customRes.newTraining);
+  assert.equal(customRes.newTraining?.slug, 'operator-boiler-kelas-ii');
+  assert.equal(customRes.newTraining?.name, 'Operator Boiler Kelas II');
+  assert.equal(customRes.newTraining?.category, 'Pelatihan dan Pembinaan K3');
+  assert.equal(customRes.schedule?.programSlug, 'operator-boiler-kelas-ii');
+  assert.equal(customRes.schedule?.programName, 'Operator Boiler Kelas II');
+
+  const missingName = resolveScheduleWithTraining(
+    {
+      programSlug: '__custom__',
+      customProgramName: '   ',
+      dateLabel: '5 - 10 Feb 2027',
+    },
+    existing,
+    3000
+  );
+  assert.ok(missingName.error);
 });
 
